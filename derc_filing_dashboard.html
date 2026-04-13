@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DERC Filing Tool · EMA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #1e293b; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useCallback } = React;
+
+const LOGO = "data:image/jpeg;base64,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";
+
+const SCHEMAS = {
+  arr: {
+    name: "ARR", full: "Aggregate Revenue Requirement",
+    profile: "IES.UC2.DatasetPayload.DERC.ARR.v0.1",
+    icon: "📊", color: "#2563eb",
+    desc: "Power purchase, O&M, depreciation, RoCE, NTI",
+    dims: ["financial_year*","discom*","filing_type*","component*","sub_component","petition_number"],
+    meas: ["amount_rs_cr*","quantity_mu","rate_percent","rate_rs_per_kwh"],
+    sample: [
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"Power Purchase Cost",amt:10936.0 },
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"O&M Expenses",amt:846.5 },
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"Depreciation",amt:432.0 },
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"RoCE",amt:997.3 },
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"Non-Tariff Income",amt:-141.5 },
+      { fy:"2024-25",discom:"BRPL",type:"ARR_Petition",component:"Total ARR",amt:13971.0 },
+    ]
+  },
+  sales: {
+    name: "Sales", full: "Sales & Revenue",
+    profile: "IES.UC2.DatasetPayload.DERC.SalesRevenue.v0.1",
+    icon: "⚡", color: "#059669",
+    desc: "Category-wise energy sales & revenue billed/collected",
+    dims: ["financial_year*","discom*","consumer_category*","consumer_subcategory","voltage_level","data_type"],
+    meas: ["energy_billed_mu*","net_revenue_billed_rs_cr","revenue_collected_rs_cr","fixed_charges_rs_cr","energy_charges_rs_cr"],
+    sample: [
+      { fy:"2022-23",discom:"BRPL",cat:"Domestic",mu:8447.4,rev:4861.6,coll:4355.7 },
+      { fy:"2022-23",discom:"BRPL",cat:"Non-Domestic",mu:3160.6,rev:4104.0,coll:4921.2 },
+      { fy:"2022-23",discom:"BRPL",cat:"Industrial",mu:547.4,rev:645.3,coll:751.1 },
+      { fy:"2022-23",discom:"BRPL",cat:"Public Utilities",mu:659.6,rev:607.3,coll:743.9 },
+      { fy:"2022-23",discom:"BRPL",cat:"EV",mu:48.2,rev:25.4,coll:30.9 },
+    ]
+  },
+  pp: {
+    name: "Power Purchase", full: "Power Purchase (Plant-wise)",
+    profile: "IES.UC2.DatasetPayload.DERC.PowerPurchase.v0.1",
+    icon: "🏭", color: "#d97706",
+    desc: "Plant-wise quantum, fixed/variable charges, avg rate",
+    dims: ["financial_year*","discom*","source_name*","source_category*","fuel_type","contract_type","data_type"],
+    meas: ["energy_purchase_mu*","fixed_charge_rs_cr","variable_charge_rs_cr","total_charge_rs_cr","avg_rate_rs_per_kwh"],
+    sample: [
+      { fy:"2024-25",discom:"BRPL",src:"NTPC",mu:4925.7,cost:2625.8,rate:5.33 },
+      { fy:"2024-25",discom:"BRPL",src:"SECI",mu:2183.4,cost:587.6,rate:2.69 },
+      { fy:"2024-25",discom:"BRPL",src:"SGS",mu:1520.0,cost:1535.9,rate:10.11 },
+      { fy:"2024-25",discom:"BRPL",src:"DVC",mu:1061.8,cost:569.5,rate:5.36 },
+      { fy:"2024-25",discom:"BRPL",src:"SASAN",mu:460.6,cost:66.4,rate:1.44 },
+    ]
+  },
+  trueup: {
+    name: "True-Up", full: "True-Up (Actual vs Approved)",
+    profile: "IES.UC2.DatasetPayload.DERC.TrueUp.v0.1",
+    icon: "✅", color: "#7c3aed",
+    desc: "Petitioner claim vs Commission approved per component",
+    dims: ["financial_year*","discom*","component*","sub_component","petition_number"],
+    meas: ["petitioner_claim_rs_cr*","commission_approved_rs_cr","variance_rs_cr"],
+    sample: [
+      { fy:"2022-23",discom:"BYPL",comp:"Power Purchase",claim:4403.4,approved:4445.9,var:42.5 },
+      { fy:"2022-23",discom:"BYPL",comp:"O&M Expenses",claim:830.2,approved:830.1,var:-0.1 },
+      { fy:"2022-23",discom:"BYPL",comp:"Addl O&M",claim:143.7,approved:12.6,var:-131.1 },
+      { fy:"2022-23",discom:"BYPL",comp:"RoCE",claim:415.2,approved:310.2,var:-105.1 },
+    ]
+  }
+};
+
+const STEPS = [
+  { n:1, t:"Prepare", d:"CSV → ObservationModel → Validate schema", c:"#3b82f6" },
+  { n:2, t:"Init", d:"Filing envelope + SHA-256 → POST /v1/init", c:"#8b5cf6" },
+  { n:3, t:"Validate", d:"DERC returns ValidationReport via callback", c:"#d946ef" },
+  { n:4, t:"Confirm", d:"Attach DID attestation → POST /v1/confirm", c:"#f43f5e" },
+  { n:5, t:"Receipt", d:"DERC issues receipt: ACCEPTED / REJECTED", c:"#059669" },
+];
+
+const REQUIRED_FIELDS = {
+  "IES.UC2.DatasetPayload.DERC.ARR.v0.1": { dims:["financial_year","discom","filing_type","component"], meas:["amount_rs_cr"] },
+  "IES.UC2.DatasetPayload.DERC.SalesRevenue.v0.1": { dims:["financial_year","discom","consumer_category"], meas:["energy_billed_mu"] },
+  "IES.UC2.DatasetPayload.DERC.PowerPurchase.v0.1": { dims:["financial_year","discom","source_name","source_category"], meas:["energy_purchase_mu"] },
+  "IES.UC2.DatasetPayload.DERC.TrueUp.v0.1": { dims:["financial_year","discom","component"], meas:["petitioner_claim_rs_cr"] },
+};
+
+const VALID_DISCOMS = new Set(["BRPL","BYPL","TPDDL","NDMC","MES"]);
+const FY_PATTERN = /^\d{4}-\d{2}$/;
+
+function detectProfile(headers) {
+  const h = new Set(headers.map(x => x.trim().toLowerCase()));
+  if (h.has("source_name") || h.has("energy_purchase_mu")) return "IES.UC2.DatasetPayload.DERC.PowerPurchase.v0.1";
+  if (h.has("petitioner_claim_rs_cr")) return "IES.UC2.DatasetPayload.DERC.TrueUp.v0.1";
+  if (h.has("consumer_category") || h.has("energy_billed_mu")) return "IES.UC2.DatasetPayload.DERC.SalesRevenue.v0.1";
+  return "IES.UC2.DatasetPayload.DERC.ARR.v0.1";
+}
+
+function splitCSVLine(line) {
+  const result = []; let current = ""; let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { result.push(current.trim()); current = ""; }
+    else { current += ch; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim() !== "");
+  if (lines.length < 2) return { headers: [], rows: [] };
+  const headers = splitCSVLine(lines[0]);
+  const rows = lines.slice(1).map(line => {
+    const vals = splitCSVLine(line);
+    const obj = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] ?? ""; });
+    return obj;
+  });
+  return { headers, rows };
+}
+
+function validateRow(row, profile) {
+  const req = REQUIRED_FIELDS[profile];
+  if (!req) return ["Unknown profile"];
+  const errs = [];
+  for (const d of req.dims) { if (!row[d] || row[d] === "") errs.push(`Missing: ${d}`); }
+  for (const m of req.meas) {
+    const v = row[m];
+    if (v === undefined || v === "") errs.push(`Missing: ${m}`);
+    else if (isNaN(Number(v))) errs.push(`Not numeric: ${m}`);
+  }
+  if (row.discom && !VALID_DISCOMS.has(row.discom)) errs.push(`Invalid discom: ${row.discom}`);
+  if (row.financial_year && !FY_PATTERN.test(row.financial_year)) errs.push(`Bad FY format: ${row.financial_year}`);
+  return errs;
+}
+
+function Num({ v }) {
+  if (v === undefined || v === null || v === "") return React.createElement('span', { style:{color:"#cbd5e1"} }, "—");
+  const n = typeof v === "string" ? parseFloat(v) : v;
+  if (isNaN(n)) return React.createElement('span', null, v);
+  return React.createElement('span', {
+    style: { color: n < 0 ? "#ef4444" : "#e2e8f0", fontFamily: "'JetBrains Mono', monospace" }
+  }, n.toLocaleString("en-IN", { maximumFractionDigits: 2 }));
+}
+
+function App() {
+  const [tab, setTab] = useState("overview");
+  const [sel, setSel] = useState("arr");
+  const [csvResult, setCsvResult] = useState(null);
+  const [dragging, setDragging] = useState(false);
+
+  const processCSV = useCallback((text) => {
+    if (!text.trim()) { setCsvResult(null); return; }
+    const { headers, rows } = parseCSV(text);
+    if (rows.length === 0) { setCsvResult({ profile:"", profileShort:"", headers, rows:[], total:0, valid:0, empty:true }); return; }
+    const profile = detectProfile(headers);
+    const profileShort = Object.entries(SCHEMAS).find(([,s]) => s.profile === profile)?.[0] || "arr";
+    const validated = rows.map((row, i) => {
+      const errs = validateRow(row, profile);
+      return { index: i+2, row, errors: errs, valid: errs.length === 0 };
+    });
+    setCsvResult({ profile, profileShort, headers, rows: validated, total: rows.length, valid: validated.filter(r => r.valid).length, empty: false });
+  }, []);
+
+  const handleFile = useCallback((file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => processCSV(ev.target.result);
+    reader.readAsText(file);
+  }, [processCSV]);
+
+  const s = SCHEMAS[sel];
+
+  const card = { background:"#1e293b", borderRadius:10, padding:20, border:"1px solid #334155" };
+
+  return (
+    <div style={{ fontFamily:"'Inter','Segoe UI',system-ui,sans-serif", background:"#0f172a", minHeight:"100vh", color:"#e2e8f0" }}>
+      {/* Header */}
+      <div style={{ borderBottom:"1px solid #1e293b", padding:"14px 24px", display:"flex", alignItems:"center", gap:14 }}>
+        <img src={LOGO} alt="EMA" style={{ width:38, height:38, borderRadius:8, objectFit:"cover" }} />
+        <div style={{ flex:1 }}>
+          <div style={{ fontSize:17, fontWeight:700, letterSpacing:-0.3, color:"#f1f5f9" }}>DERC Filing Tool</div>
+          <div style={{ fontSize:11, color:"#64748b", marginTop:1 }}>Energy Market Analytics · IES UC2 Regulatory Data Exchange</div>
+        </div>
+        <div style={{ display:"flex", gap:6 }}>
+          {["BRPL","BYPL","TPDDL"].map(d => (
+            <span key={d} style={{ fontSize:10, padding:"3px 8px", borderRadius:4, background:"#0f172a", border:"1px solid #334155", color:"#94a3b8", fontWeight:600 }}>{d}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ display:"flex", padding:"0 24px", borderBottom:"1px solid #1e293b" }}>
+        {[{id:"overview",label:"Overview"},{id:"schemas",label:"Schemas"},{id:"validate",label:"Upload & Validate"}].map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)} style={{
+            background:"none", border:"none", cursor:"pointer", padding:"12px 20px", fontSize:13, fontWeight:600,
+            color: tab===t.id ? "#60a5fa" : "#64748b",
+            borderBottom: tab===t.id ? "2px solid #60a5fa" : "2px solid transparent",
+            transition:"all 0.15s"
+          }}>{t.label}</button>
+        ))}
+      </div>
+
+      <div style={{ padding:24, maxWidth:980, margin:"0 auto" }}>
+
+        {/* OVERVIEW */}
+        {tab==="overview" && (
+          <div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:24 }}>
+              {Object.entries(SCHEMAS).map(([id, sc]) => (
+                <div key={id} onClick={() => { setSel(id); setTab("schemas"); }} style={{
+                  ...card, cursor:"pointer",
+                  transition:"border-color 0.15s, transform 0.1s",
+                  borderColor:"#334155",
+                }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:8 }}>
+                    <span style={{ fontSize:24 }}>{sc.icon}</span>
+                    <div>
+                      <div style={{ fontWeight:700, fontSize:14, color:sc.color }}>{sc.name}</div>
+                      <div style={{ fontSize:11, color:"#94a3b8" }}>{sc.full}</div>
+                    </div>
+                    <span style={{ marginLeft:"auto", fontSize:18, color:"#334155" }}>→</span>
+                  </div>
+                  <div style={{ fontSize:12, color:"#64748b" }}>{sc.desc}</div>
+                  <div style={{ marginTop:10, display:"flex", gap:4, flexWrap:"wrap" }}>
+                    {sc.dims.filter(d=>d.endsWith("*")).slice(0,3).map(d => (
+                      <span key={d} style={{ fontSize:9, padding:"2px 6px", borderRadius:3, background:sc.color+"18", color:sc.color, fontFamily:"'JetBrains Mono',monospace" }}>{d.replace("*","")}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={card}>
+              <div style={{ fontSize:13, fontWeight:700, color:"#f1f5f9", marginBottom:20 }}>Filing Lifecycle — init / confirm flow</div>
+              <div style={{ display:"flex", alignItems:"flex-start", position:"relative" }}>
+                <div style={{ position:"absolute", top:15, left:"10%", width:"80%", height:2, background:"#1e293b", zIndex:0 }}>
+                  <div style={{ height:"100%", background:"linear-gradient(90deg,#3b82f6,#8b5cf6,#d946ef,#f43f5e,#059669)" }} />
+                </div>
+                {STEPS.map((st) => (
+                  <div key={st.n} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", position:"relative", zIndex:1 }}>
+                    <div style={{
+                      width:34, height:34, borderRadius:"50%", marginBottom:10,
+                      background:st.c+"22", border:`2px solid ${st.c}`,
+                      display:"flex", alignItems:"center", justifyContent:"center",
+                      fontSize:14, fontWeight:800, color:st.c,
+                    }}>{st.n}</div>
+                    <div style={{ fontSize:12, fontWeight:700, color:"#e2e8f0", textAlign:"center" }}>{st.t}</div>
+                    <div style={{ fontSize:10, color:"#64748b", marginTop:4, lineHeight:1.5, textAlign:"center", padding:"0 6px" }}>{st.d}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SCHEMAS */}
+        {tab==="schemas" && (
+          <div>
+            <div style={{ display:"flex", gap:6, marginBottom:16, flexWrap:"wrap" }}>
+              {Object.entries(SCHEMAS).map(([id, sc]) => (
+                <button key={id} onClick={() => setSel(id)} style={{
+                  border: `1px solid ${sel===id ? sc.color : "#334155"}`,
+                  cursor:"pointer", padding:"8px 16px", borderRadius:6,
+                  fontSize:12, fontWeight:600,
+                  background: sel===id ? sc.color : "#1e293b",
+                  color: sel===id ? "#fff" : "#94a3b8",
+                  transition:"all 0.15s"
+                }}>{sc.icon} {sc.name}</button>
+              ))}
+            </div>
+
+            <div style={card}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
+                <div>
+                  <div style={{ fontSize:16, fontWeight:700, color:s.color }}>{s.icon} {s.full}</div>
+                  <code style={{ fontSize:11, color:"#64748b", marginTop:4, display:"block", fontFamily:"'JetBrains Mono',monospace" }}>{s.profile}</code>
+                </div>
+                <span style={{ fontSize:11, padding:"4px 10px", borderRadius:5, background:s.color+"18", color:s.color, fontWeight:600 }}>v0.1</span>
+              </div>
+
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
+                <div>
+                  <div style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:0.8, marginBottom:10 }}>Dimensions</div>
+                  <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+                    {s.dims.map(d => {
+                      const req = d.endsWith("*"); const name = d.replace("*","");
+                      return (
+                        <div key={d} style={{ display:"flex", alignItems:"center", gap:8, fontSize:12 }}>
+                          <span style={{ width:6, height:6, borderRadius:"50%", background:req?s.color:"#475569", flexShrink:0 }} />
+                          <span style={{ color:req?"#e2e8f0":"#64748b", fontWeight:req?600:400 }}>{name}</span>
+                          {req && <span style={{ fontSize:9, color:s.color, background:s.color+"22", padding:"1px 5px", borderRadius:3 }}>required</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:0.8, marginBottom:10 }}>Measures</div>
+                  <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+                    {s.meas.map(m => {
+                      const req = m.endsWith("*"); const name = m.replace("*","");
+                      return (
+                        <div key={m} style={{ display:"flex", alignItems:"center", gap:8, fontSize:12 }}>
+                          <span style={{ width:6, height:6, borderRadius:2, background:req?"#f59e0b":"#475569", flexShrink:0 }} />
+                          <span style={{ color:req?"#e2e8f0":"#64748b", fontWeight:req?600:400, fontFamily:"'JetBrains Mono',monospace", fontSize:11 }}>{name}</span>
+                          {req && <span style={{ fontSize:9, color:"#f59e0b", background:"#f59e0b22", padding:"1px 5px", borderRadius:3 }}>required</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ marginTop:20, borderTop:"1px solid #334155", paddingTop:16 }}>
+                <div style={{ fontSize:11, fontWeight:700, color:"#94a3b8", textTransform:"uppercase", letterSpacing:0.8, marginBottom:10 }}>Sample Data (from BRPL / BYPL petitions)</div>
+                <div style={{ overflowX:"auto", borderRadius:6, border:"1px solid #334155" }}>
+                  <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11 }}>
+                    <thead>
+                      <tr>{Object.keys(s.sample[0]).map(k => (
+                        <th key={k} style={{ padding:"7px 12px", textAlign:"left", borderBottom:"1px solid #334155", color:"#94a3b8", fontWeight:600, background:"#0f172a", whiteSpace:"nowrap" }}>{k}</th>
+                      ))}</tr>
+                    </thead>
+                    <tbody>{s.sample.map((row, i) => (
+                      <tr key={i} style={{ background: i%2===0?"transparent":"#ffffff05" }}>
+                        {Object.values(row).map((v, j) => (
+                          <td key={j} style={{ padding:"6px 12px", borderBottom:"1px solid #1e293b" }}>
+                            <Num v={v} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* VALIDATE */}
+        {tab==="validate" && (
+          <div>
+            <div style={card}>
+              <div style={{ fontSize:14, fontWeight:700, color:"#f1f5f9", marginBottom:12 }}>Upload CSV for Validation</div>
+              <label
+                onDragOver={e => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={e => { e.preventDefault(); setDragging(false); handleFile(e.dataTransfer.files[0]); }}
+                style={{
+                  display:"flex", alignItems:"center", justifyContent:"center", flexDirection:"column", gap:8,
+                  padding:32, borderRadius:8, border:`2px dashed ${dragging?"#60a5fa":"#334155"}`,
+                  cursor:"pointer", color:dragging?"#60a5fa":"#64748b", fontSize:13,
+                  background: dragging?"#1e40af18":"transparent",
+                  transition:"all 0.15s", marginBottom:12
+                }}>
+                <span style={{ fontSize:32 }}>📄</span>
+                <span>{dragging ? "Drop it!" : "Drop CSV file here or click to browse"}</span>
+                <span style={{ fontSize:11, color:"#475569" }}>Supports ARR, Sales, Power Purchase, True-Up formats</span>
+                <input type="file" accept=".csv" onChange={e => { handleFile(e.target.files?.[0]); e.target.value=""; }} style={{ display:"none" }} />
+              </label>
+              <div style={{ fontSize:11, color:"#475569" }}>
+                Filing type is auto-detected from column headers. Use the templates from the Schemas tab.
+              </div>
+            </div>
+
+            {csvResult && csvResult.empty && (
+              <div style={{ ...card, textAlign:"center", marginTop:16 }}>
+                <div style={{ fontSize:13, color:"#f59e0b", fontWeight:600 }}>CSV contains only headers — no data rows found</div>
+              </div>
+            )}
+
+            {csvResult && !csvResult.empty && (
+              <div style={{ ...card, marginTop:16 }}>
+                <div style={{ display:"flex", gap:20, marginBottom:16, alignItems:"flex-start" }}>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontSize:10, color:"#64748b", marginBottom:3, textTransform:"uppercase", letterSpacing:0.5 }}>Profile Detected</div>
+                    <div style={{ fontSize:13, fontWeight:700, color:SCHEMAS[csvResult.profileShort]?.color || "#60a5fa" }}>
+                      {SCHEMAS[csvResult.profileShort]?.icon} {SCHEMAS[csvResult.profileShort]?.full || csvResult.profile}
+                    </div>
+                    <code style={{ fontSize:10, color:"#475569", fontFamily:"'JetBrains Mono',monospace" }}>{csvResult.profile}</code>
+                  </div>
+                  {[{l:"Total",v:csvResult.total,c:"#f1f5f9"},{l:"Valid",v:csvResult.valid,c:"#22c55e"},{l:"Errors",v:csvResult.total-csvResult.valid,c:csvResult.total-csvResult.valid>0?"#ef4444":"#475569"}].map(({l,v,c}) => (
+                    <div key={l} style={{ textAlign:"center", minWidth:52 }}>
+                      <div style={{ fontSize:10, color:"#64748b", marginBottom:2 }}>{l}</div>
+                      <div style={{ fontSize:24, fontWeight:800, color:c }}>{v}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ height:5, background:"#334155", borderRadius:3, marginBottom:16, overflow:"hidden" }}>
+                  <div style={{
+                    height:"100%", borderRadius:3, transition:"width 0.4s",
+                    width: `${csvResult.total>0?(csvResult.valid/csvResult.total)*100:0}%`,
+                    background: csvResult.valid===csvResult.total ? "#22c55e" : "#f59e0b"
+                  }} />
+                </div>
+
+                <div style={{ maxHeight:320, overflowY:"auto" }}>
+                  {csvResult.rows.map(r => (
+                    <div key={r.index} style={{
+                      display:"flex", alignItems:"flex-start", gap:10, padding:"7px 10px",
+                      borderBottom:"1px solid #334155", fontSize:12
+                    }}>
+                      <span style={{
+                        width:20, height:20, borderRadius:4, flexShrink:0, marginTop:1,
+                        display:"flex", alignItems:"center", justifyContent:"center",
+                        fontSize:11, fontWeight:700,
+                        background: r.valid ? "#22c55e22" : "#ef444422",
+                        color: r.valid ? "#22c55e" : "#ef4444"
+                      }}>{r.valid ? "✓" : "✗"}</span>
+                      <span style={{ color:"#94a3b8", width:44, flexShrink:0, marginTop:1 }}>Row {r.index}</span>
+                      <span style={{ color:"#e2e8f0", flex:1, marginTop:1 }}>
+                        {Object.entries(r.row).slice(0,4).map(([,v])=>v).filter(Boolean).join(" · ")}
+                      </span>
+                      {!r.valid && (
+                        <span style={{ fontSize:10, color:"#f87171", maxWidth:260, lineHeight:1.4 }}>{r.errors.join("; ")}</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {csvResult.valid===csvResult.total && (
+                  <div style={{
+                    marginTop:16, padding:12, borderRadius:8,
+                    background:"#22c55e15", border:"1px solid #22c55e33",
+                    fontSize:12, color:"#22c55e", fontWeight:600, textAlign:"center"
+                  }}>
+                    ✓ All {csvResult.total} records valid — ready for filing envelope build
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div style={{ textAlign:"center", padding:"20px 0", fontSize:10, color:"#334155", borderTop:"1px solid #1e293b", marginTop:24 }}>
+        EMA · Energy Market Analytics · IES UC2 RDE Pilot · Bootcamp 15–17 April 2026
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
